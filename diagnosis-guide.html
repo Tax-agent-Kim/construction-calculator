@@ -2,6 +2,19 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <!-- OpenAI Pixel -->
+<script>
+!function(w,d,s,u){
+  if(w.oaiq)return;
+  var q=function(){q.q.push(arguments)};
+  q.q=[];w.oaiq=q;
+  var j=d.createElement(s);j.async=1;j.src=u;
+  var f=d.getElementsByTagName(s)[0];
+  f.parentNode.insertBefore(j,f);
+}(window,document,"script",
+  "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+oaiq("init",{pixelId:"1jexJob56KkhQ8YtdV7qCD",debug:true});
+</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>건설업 기업진단 가이드 | 김용래세무사사무소 기업진단센터</title>
     
@@ -1380,6 +1393,42 @@
             answer.classList.toggle('active');
             icon.textContent = answer.classList.contains('active') ? '▲' : '▼';
         }
+    </script>
+    <script>
+    // FormSubmit 접수 성공 응답 이후에만 광고 전환 기록
+    document.getElementById('consultForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const form = this;
+        const button = form.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = '접수 중...';
+        try {
+            const response = await fetch('https://formsubmit.co/ajax/kyrtax@naver.com', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' },
+                body: new FormData(form)
+            });
+            const result = await response.json();
+            if (!response.ok || !(result.success === true || result.success === 'true')) {
+                throw new Error('접수 성공 응답 없음');
+            }
+            try {
+                if (typeof window.oaiq === 'function') {
+                    window.oaiq("measure", "custom", { type: "custom" }, { custom_event_name: "consultation_submit" });
+                }
+            } catch (trackingError) {
+                console.warn('전환 기록 실패', trackingError);
+            }
+            form.reset();
+            alert('상담 신청이 접수되었습니다. 확인 후 연락드리겠습니다.');
+        } catch (error) {
+            alert('접수 결과를 확인하지 못했습니다. 중복 신청을 피하기 위해 사무소에 전화로 확인해 주세요.');
+        } finally {
+            button.disabled = false;
+            button.textContent = '상담 신청하기';
+        }
+    });
     </script>
 
     <!-- 저작권 푸터 -->
